@@ -1,5 +1,3 @@
-# Path manifests for gateways
-
 - [Overview](#overview)
 - [Motivation](#motivation)
 - [Schema](#schema)
