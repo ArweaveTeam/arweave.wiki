@@ -1,1 +1,1 @@
-Welcome to the arweave wiki!
+We'll be adding more docs soon, sit tight! 🧰🛠️
