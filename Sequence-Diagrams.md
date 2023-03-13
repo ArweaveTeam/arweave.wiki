@@ -39,7 +39,7 @@ ar_nonce_limiter->>worker: spawn(worker/0)
 
 loop Repeat every second (VDF delay)
 Note over ar_nonce_limiter: schedule_step/1
-ar_nonce_limiter->>ar_nonce_limiter worker: send(compute)
+ar_nonce_limiter->>worker: send(compute)
 Note over worker: compute/2
 Note over worker: ar_vdf:compute/3
 Note over worker: ar_mine_randomx:vdf_sha2_nif/5
