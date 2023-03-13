@@ -1,6 +1,6 @@
 Intent of these diagrams:
 1. Show how different modules fit together
-2. Link to specific functions/files in the codebase
+2. Map to specific functions/files in the codebase
 3. Be easily updatable to limit rot
 
 That 3rd point forced some compromises, namely using Github's [mermaid](https://mermaid.js.org/syntax/sequenceDiagram.html) integration for diagrams rather than building the diagram in another tool and uploading an image. Adapting to mermaid's constraints, here's a brief legend:
