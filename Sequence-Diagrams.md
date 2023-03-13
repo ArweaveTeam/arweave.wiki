@@ -3,7 +3,7 @@ Intent of these diagrams:
 2. Link to specific functions/files in the codebase
 3. Be easily updatable to limit rot
 
-The 3rd priority forced some compromises, namely using Github's [mermaid](https://mermaid.js.org/syntax/sequenceDiagram.html) integration for diagrams. A brief legend for:
+That 3rd point forced some compromises, namely using Github's [mermaid](https://mermaid.js.org/syntax/sequenceDiagram.html) integration for diagrams rather than building the diagram in another tool and uploading an image. Adapting to mermaid's constraints, here's a brief legend:
 * Vertical gray actors are distinct services
 * Black "note" boxes reference specific functions in the codebase
 * Horizontal arrows represent process-to-process communication or message passing
