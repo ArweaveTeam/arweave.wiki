@@ -19,8 +19,8 @@ That 3rd point forced some compromises, namely using Github's [mermaid](https://
   }
 }%%
 sequenceDiagram
-participant ar_nonce_limiter
-participant ar_nonce_limiter worker
+participant ar_events
+participant ar_nonce_limiter_server_worker
 participant ETS
 participant ar_events
 
@@ -39,12 +39,43 @@ ar_nonce_limiter->>ar_nonce_limiter worker: spawn(worker/0)
 
 loop Repeat every second (VDF delay)
 Note over ar_nonce_limiter: schedule_step/1
-ar_nonce_limiter->>ar_nonce_limiter worker: compute
+ar_nonce_limiter->>ar_nonce_limiter worker: send(compute)
 Note over ar_nonce_limiter worker: compute/2
 Note over ar_nonce_limiter worker: ar_vdf:compute/3
 Note over ar_nonce_limiter worker: ar_mine_randomx:vdf_sha2_nif/5
 Note over ar_nonce_limiter worker: vdf.cpp:vdf_sha2(...)
-ar_nonce_limiter worker->>ar_nonce_limiter: computed
-ar_nonce_limiter->>ar_events: nonce_limiter, computed_output
+ar_nonce_limiter worker->>ar_nonce_limiter: send(computed)
+ar_nonce_limiter->>ar_events: send(nonce_limiter, computed_output)
+end
+```
+
+# VDF Server
+
+```mermaid
+%%{
+  init: {
+    'theme': 'neutral'
+  }
+}%%
+sequenceDiagram
+participant ar_events
+participant ar_nonce_limiter_server_worker
+participant VDF Client
+
+loop 1 instance per configured VDF Client
+Note over ar_nonce_limiter_server_worker: init/1
+ar_nonce_limiter_server_worker->>ar_events: subscribe(nonce_limiter)
+end
+
+
+ar_events->>ar_nonce_limiter_server_worker: send(nonce_limiter, computed_output)
+
+opt POST vdf to a registered client
+Note over ar_nonce_limiter_server_worker: push_update/3
+Note over ar_nonce_limiter_server_worker: ar_http_iface_cient:push_nonce_limiter_update/2
+ar_nonce_limiter_server_worker->>VDF Client: POST /vdf
+Note over ar_nonce_limiter_server_worker: push_session/2
+Note over ar_nonce_limiter_server_worker: ar_http_iface_cient:push_nonce_limiter_update/2
+ar_nonce_limiter_server_worker->>VDF Client: POST /vdf
 end
 ```
