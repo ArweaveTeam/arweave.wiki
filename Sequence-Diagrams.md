@@ -19,8 +19,8 @@ That 3rd point forced some compromises, namely using Github's [mermaid](https://
   }
 }%%
 sequenceDiagram
-participant ar_events
-participant ar_nonce_limiter_server_worker
+participant ar_nonce_limiter
+participant ar_nonce_limiter worker
 participant ETS
 participant ar_events
 
