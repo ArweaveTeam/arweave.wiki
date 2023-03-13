@@ -6,7 +6,7 @@ Intent of these diagrams:
 The 3rd priority forced some compromises, namely using Github's [mermaid](https://mermaid.js.org/syntax/sequenceDiagram.html) integration for diagrams. A brief legend for:
 * Vertical gray actors are distinct services
 * Black "note" boxes reference specific functions in the codebase
-* Horizontal arrows represent service-to-service message passing
+* Horizontal arrows represent process-to-process communication or message passing
 * `opt` dotted boxes group related functions and messages for understandability
 * `loop` dotted boxes are used for loops or repeated processes
 
