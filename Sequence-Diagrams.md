@@ -20,7 +20,7 @@ That 3rd point forced some compromises, namely using Github's [mermaid](https://
 }%%
 sequenceDiagram
 participant ar_nonce_limiter
-participant ar_nonce_limiter worker
+participant worker
 participant ETS
 participant ar_events
 
@@ -35,18 +35,37 @@ ETS->>ar_nonce_limiter: ets:lookup(node_state, {block, H})
 end
 
 Note over ar_nonce_limiter: start_worker/1
-ar_nonce_limiter->>ar_nonce_limiter worker: spawn(worker/0)
+ar_nonce_limiter->>worker: spawn(worker/0)
 
 loop Repeat every second (VDF delay)
 Note over ar_nonce_limiter: schedule_step/1
 ar_nonce_limiter->>ar_nonce_limiter worker: send(compute)
-Note over ar_nonce_limiter worker: compute/2
-Note over ar_nonce_limiter worker: ar_vdf:compute/3
-Note over ar_nonce_limiter worker: ar_mine_randomx:vdf_sha2_nif/5
-Note over ar_nonce_limiter worker: vdf.cpp:vdf_sha2(...)
-ar_nonce_limiter worker->>ar_nonce_limiter: send(computed)
+Note over worker: compute/2
+Note over worker: ar_vdf:compute/3
+Note over worker: ar_mine_randomx:vdf_sha2_nif/5
+Note over worker: vdf.cpp:vdf_sha2(...)
+worker->>ar_nonce_limiter: send(computed)
 ar_nonce_limiter->>ar_events: send(nonce_limiter, computed_output)
 end
+```
+
+# Mining
+
+```mermaid
+%%{
+  init: {
+    'theme': 'neutral'
+  }
+}%%
+sequenceDiagram
+participant ar_events
+participant ar_mining_server
+participant io thread
+participant hashing thread
+Note over ar_mining_server: init/1
+ar_mining_server->>ar_events: subscribe(nonce_limiter)
+ar_mining_server->>io thread: spawn(io thread) - 1 per storage_module
+ar_mining_server->>hashing thread: spawn(hashing thread)
 ```
 
 # VDF Server
