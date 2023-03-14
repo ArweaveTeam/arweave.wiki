@@ -113,15 +113,30 @@ opt Prepare 1 chunk solution
 Note over ar_mining_server: prepare_solution/3
 Note over ar_mining_server: ar_wallet:load_key/1
 Note over ar_mining_server: ar_data_sync:get_chunk/2
-opt Read chunk from disk
+opt EITHER read chunk from disk
 Note over ar_mining_server: ar_chunk_storage:get/2
-Note over io thread: ar_chunk_storage:read_chunk
-filesystem->>io thread: file:pread/3
+Note over ar_mining_server: ar_chunk_storage:read_chunk
+filesystem->>ar_mining_server: file:pread/3
 end
-
-
-
-
+opt OR read chunk from rocksdb
+Note over ar_mining_server: ar_data_sync:read_chunk/4
+rocksdb->>ar_mining_server: ar_kv:get/2
+end
+opt Validate chunk
+Note over ar_mining_server: ar_data_sync:validate_served_chunk/1
+Note over ar_mining_server: ar_data_sync:validate_proof2/1
+Note over ar_mining_server: ar_packing_server:unpack/5
+Note over ar_mining_server: ar_packing_server:pack/4
+end
+opt Validate solution
+Note over ar_mining_server: ar_nonce_limiter:get_last_step_checkpoints/3
+Note over ar_mining_server: validate_solution/1
+Note over ar_mining_server: ar_block:compute_h0/4
+Note over ar_mining_server: ar_block:compute_h1/3
+Note over ar_mining_server: ar_poa:validate/1
+end
+ar_mining_server->>ar_events: send(found_solution)
+end
 ```
 
 # VDF Server
