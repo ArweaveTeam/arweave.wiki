@@ -75,10 +75,18 @@ Note over ar_mining_server: handle_task/computed_output
 ar_mining_server->>hashing thread: send(compute_h0)
 end
 
+opt Compute "h0" - a cryptographic hash used as a source of entropy
 Note over hashing thread: ar_block:compute_h0
 Note over hashing thread: ar_mine_randomx:hash_fast
-hashing thread->>ar_mining_server: mining_thread_computed_h0
+hashing thread->>ar_mining_server: send(mining_thread_computed_h0)
+end
 
+opt Read recall range(s)
+Note over ar_mining_server: handle_task/mining_thread_computed_h0
+Note over ar_mining_server: ar_block:get_recall_range/3
+ar_mining_server->>io thread: send(read_recall_range)
+ar_mining_server->>io thread: send(read_recall_range2)
+end
 ```
 
 # VDF Server
