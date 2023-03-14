@@ -62,10 +62,23 @@ participant ar_events
 participant ar_mining_server
 participant io thread
 participant hashing thread
+opt Initialization
 Note over ar_mining_server: init/1
 ar_mining_server->>ar_events: subscribe(nonce_limiter)
 ar_mining_server->>io thread: spawn(io thread) - 1 per storage_module
 ar_mining_server->>hashing thread: spawn(hashing thread)
+end
+
+opt ar_mining_server maintains a priority queue of tasks and processes them sequentially via handle_task/2
+ar_events->>ar_mining_server: send(nonce_limiter, computed_output)
+Note over ar_mining_server: handle_task/computed_output
+ar_mining_server->>hashing thread: send(compute_h0)
+end
+
+Note over hashing thread: ar_block:compute_h0
+Note over hashing thread: ar_mine_randomx:hash_fast
+hashing thread->>ar_mining_server: mining_thread_computed_h0
+
 ```
 
 # VDF Server
