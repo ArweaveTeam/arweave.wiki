@@ -49,6 +49,60 @@ ar_nonce_limiter->>ar_events: send(nonce_limiter, computed_output)
 end
 ```
 
+# Syncing and Packing
+
+```mermaid
+%%{
+  init: {
+    'theme': 'neutral'
+  }
+}%%
+sequenceDiagram
+participant ar_events
+participant ar_data_sync
+participant ar_packing_server
+participant ar_packing_server worker
+participant rocksdb
+participant filesystem
+participant peer
+
+ar_events->>ar_data_sync: send(event, node_state, initialized)
+Note over ar_data_sync: run_sync_jobs/0
+opt Load sync intervals
+Note over ar_data_sync: get_unsynced_intervals_from_other_storage_modules/4
+Note over ar_data_sync: handle_cast/collect_peer_intervals
+end
+loop Iteratively sync all intervals, parallel config.sync_jobs threads
+opt Get chunks from peers
+Note over ar_data_sync: handle_cast/sync_interval
+Note over ar_data_sync: handle_cast/sync_chunk
+Note over ar_data_sync: ar_tx_blacklist:get_next_not_blacklisted_byte/1
+ar_data_sync->>peer: GET /chunk or GET /chunk2
+end
+Note over ar_data_sync: handle_cast/store_fetched_chunk
+Note over ar_data_sync: validate_proof/6
+opt Pack each chunk
+Note over ar_data_sync: pack_and_store_chunk/2
+ar_data_sync->>ar_events: send(repack_request)
+ar_events->>ar_packing_server: send(repack_request)
+ar_packing_server->>ar_packing_server worker: send(pack)
+Note over ar_packing_server: pack/6
+ar_packing_server worker->>ar_packing_server: send(packed)
+ar_packing_server->>ar_events: send(chunk, packed)
+ar_events->>ar_data_sync: send(chunk, packed)
+end
+opt Write each chunk to disk or rocksdb
+Note over ar_data_sync: store_chunk/3
+Note over ar_data_sync: write_not_blacklisted_chunk.7
+Note over ar_data_sync: ar_chunk_storage:put/3
+ar_data_sync->>filesystem: file:pwrite/3
+Note over ar_data_sync: ar_kv:put/3
+ar_data_sync->>rocksdb: rocksdb:put/4
+end
+end
+
+```
+
 # Mining
 
 ```mermaid
