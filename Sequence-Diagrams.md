@@ -78,8 +78,8 @@ ar_mining_server->>hashing thread: send(compute_h0)
 end
 
 opt Compute "h0" - a cryptographic hash used as a source of entropy
-Note over hashing thread: ar_block:compute_h0
-Note over hashing thread: ar_mine_randomx:hash_fast
+Note over hashing thread: ar_block:compute_h0/4
+Note over hashing thread: ar_mine_randomx:hash_fast/5
 hashing thread->>ar_mining_server: send(mining_thread_computed_h0)
 end
 
@@ -88,15 +88,40 @@ Note over ar_mining_server: handle_task/mining_thread_computed_h0
 Note over ar_mining_server: ar_block:get_recall_range/3
 ar_mining_server->>io thread: send(read_recall_range)
 ar_mining_server->>io thread: send(read_recall_range2)
-loop Load chunks from cache or disk for each recal range
+loop For each recall range, load all the synced chunks from disk
 Note over io thread: ar_sync_record:get_next_synced_interval/5
 ETS->>io thread: ets:lookup(sync_records, {ID, StoreID})
 ETS->>io thread: ets:lookup(SyncRectordType, NextOffset)
 Note over io thread: ar_chunk_storage:get_range/3
 Note over io thread: ar_chunk_storage:read_chunk
 filesystem->>io thread: file:pread/3
+io thread->>ar_mining_server: send(io_thread_recall_range_chunk)
 end
 end
+
+ar_mining_server->>hashing thread: send(compute_h1)
+
+opt Compute "h1" - either the hash of a solution (1 chunk) or input to the a solution hash (2 chunk)
+Note over hashing thread: ar_block:compute_h1/3
+Note over hashing thread: crypto:hash/3
+hashing thread->>ar_mining_server: send(mining_thread_computed_h1)
+end
+
+Note over ar_mining_server: handle_task/mining_thread_computed_h1
+
+opt Prepare 1 chunk solution
+Note over ar_mining_server: prepare_solution/3
+Note over ar_mining_server: ar_wallet:load_key/1
+Note over ar_mining_server: ar_data_sync:get_chunk/2
+opt Read chunk from disk
+Note over ar_mining_server: ar_chunk_storage:get/2
+Note over io thread: ar_chunk_storage:read_chunk
+filesystem->>io thread: file:pread/3
+end
+
+
+
+
 ```
 
 # VDF Server
