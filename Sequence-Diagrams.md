@@ -62,6 +62,8 @@ participant ar_events
 participant ar_mining_server
 participant io thread
 participant hashing thread
+participant ETS
+participant filesystem
 opt Initialization
 Note over ar_mining_server: init/1
 ar_mining_server->>ar_events: subscribe(nonce_limiter)
@@ -86,6 +88,14 @@ Note over ar_mining_server: handle_task/mining_thread_computed_h0
 Note over ar_mining_server: ar_block:get_recall_range/3
 ar_mining_server->>io thread: send(read_recall_range)
 ar_mining_server->>io thread: send(read_recall_range2)
+loop Load chunks from cache or disk for each recal range
+Note over io thread: ar_sync_record:get_next_synced_interval/5
+ETS->>io thread: ets:lookup(sync_records, {ID, StoreID})
+ETS->>io thread: ets:lookup(SyncRectordType, NextOffset)
+Note over io thread: ar_chunk_storage:get_range/3
+Note over io thread: ar_chunk_storage:read_chunk
+filesystem->>io thread: file:pread/3
+end
 end
 ```
 
