@@ -94,7 +94,7 @@ Note over ar_data_sync: pack_and_store_chunk/2
 ar_data_sync->>ar_events: send(repack_request)
 ar_events->>ar_packing_server: send(repack_request)
 ar_packing_server->>ar_packing_server worker: send(pack)
-Note over ar_packing_server: pack/6
+Note over ar_packing_server worker: pack/6
 ar_packing_server worker->>ar_packing_server: send(packed)
 ar_packing_server->>ar_events: send(chunk, packed)
 ar_events->>ar_data_sync: send(chunk, packed)
