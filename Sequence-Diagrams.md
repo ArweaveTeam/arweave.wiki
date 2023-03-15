@@ -75,6 +75,7 @@ Note over ar_data_sync: handle_cast/find_subintervals
 Note over ar_data_sync: ar_data_discovery:get_bucket_peers
 ETS->>ar_data_sync: ets:member(ar_peers, block_connections)
 ETS->>ar_data_sync: ets:next(ar_data_discovery, {Bucket, Key, Peer})
+Note over ar_data_sync: ar_data_sync:get_peer_intervals
 loop For each peer, query which intervals they have available
 ar_data_sync->>peer: GET /data_sync_record
 end
