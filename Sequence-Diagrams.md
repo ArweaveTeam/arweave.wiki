@@ -68,9 +68,16 @@ participant peer
 
 ar_events->>ar_data_sync: send(event, node_state, initialized)
 Note over ar_data_sync: run_sync_jobs/0
-opt Load sync intervals
+opt Find intervals of data to sync and the peers to sync from
 Note over ar_data_sync: get_unsynced_intervals_from_other_storage_modules/4
 Note over ar_data_sync: handle_cast/collect_peer_intervals
+Note over ar_data_sync: handle_cast/find_subintervals
+Note over ar_data_sync: ar_data_discovery:get_bucket_peers
+ETS->>ar_data_sync: ets:member(ar_peers, block_connections)
+ETS->>ar_data_sync: ets:next(ar_data_discovery, {Bucket, Key, Peer})
+loop For each peer, query which intervals they have available
+ar_data_sync->>peer: GET /data_sync_record
+end
 end
 loop Iteratively sync all intervals, parallel config.sync_jobs threads
 opt Get chunks from peers
