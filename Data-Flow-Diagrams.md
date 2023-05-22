@@ -1,7 +1,7 @@
 # Syncing
 ```mermaid
 flowchart
-peer1((peer)) -- intervals (via /data_sync_record) --> collect(ar_data_sync\ncollect_peer_intervals)
+peer1((peer)) -- "intervals (via /data_sync_record)" --> collect(ar_data_sync\ncollect_peer_intervals)
 ar_sync_record[(ar_sync_record)] -- unsynced intervals --> collect
 collect -- list of peers and\ntheir unsynced intervals --> enqueue(ar_data_sync\nenqueue_intervals)
 enqueue -- "{peer, chunk offset}" --> q[(Q)]
