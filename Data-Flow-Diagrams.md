@@ -1,11 +1,11 @@
 # Syncing
 ```mermaid
 flowchart
-peer1((peer)) -- intervals --> collect(collect_peer_intervals)
+peer1((peer)) -- intervals --> collect(ar_data_sync\ncollect_peer_intervals)
 ar_sync_record[(ar_sync_record)] -- unsynced intervals --> collect
-collect -- list of peers and\ntheir unsynced intervals --> enqueue(enqueue_intervals)
+collect -- list of peers and\ntheir unsynced intervals --> enqueue(ar_data_sync\nenqueue_intervals)
 enqueue -- "{peer, chunk offset}" --> q[(Q)]
-q -- "{peer, chunk offset}" --> sync(sync_intervals)
+q -- "{peer, chunk offset}" --> sync(ar_data_sync\nsync_intervals)
 sync -- "{peer, chunk offset}" --> master(ar_data_sync_worker_master)
 master -- "{peer, chunk offset}" --> peer_intervals[(map of peers to\nqueues of tasks)]
 peer_intervals -- "{peer, chunk offset}" --> master
