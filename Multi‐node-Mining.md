@@ -30,3 +30,17 @@ Miner2->>Miner1: POST H2 to /coordinated_mining/h2<br/>RESPONSE: empty
 Miner1->>Exit Node: POST Network Solution /coordinated_mining/publish<br/>RESPONSE: empty
 Note over Exit Node: Validate solution and gossip block
 ```
+
+## Pool Mining: Solo Miner
+
+```mermaid
+sequenceDiagram
+participant Miner
+participant Pool Server
+
+Miner->>Pool Server: GET /jobs<br/>RESPONSE: VDF,PartialDifficulty
+Note over Miner: Compute H0
+Note over Miner: Compute H1/H2 > PartialDifficulty
+Miner->>Pool Server: POST Solution to /partial_solution<br/>RESPONSE: accepted/rejected/stale
+Note over Pool Server: Validate solution and gossip block
+```
