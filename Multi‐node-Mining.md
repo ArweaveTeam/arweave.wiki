@@ -44,3 +44,24 @@ Note over Miner: Compute H1/H2 > PartialDifficulty
 Miner->>Pool Server: POST Solution to /partial_solution<br/>RESPONSE: accepted/rejected/stale
 Note over Pool Server: Validate solution and gossip block
 ```
+
+## Pool Mining: Solo Coordinated Mining Cluster
+
+```mermaid
+sequenceDiagram
+participant Miner1
+participant Miner2
+participant Exit Node
+participant Pool Server
+
+Exit Node->>Pool Server: GET /jobs<br/>RESPONSE: VDF,PartialDifficulty
+Miner1->>Exit Node: GET /jobs<br/>RESPONSE: VDF,PartialDifficulty
+Note over Miner1: Compute H1 < Difficulty, H1 > PartialDifficulty
+Miner1->>Exit Node: POST Partial Solution to /partial_solution<br/>RESPONSE: accepted/rejected/stale
+Miner1->>Miner2: POST H0,H1 to /coordinated_mining/h1<br/>RESPONSE: empty
+Note over Miner2: Compute H2 > Difficulty
+Miner2->>Miner1: POST H2 to /coordinated_mining/h2<br/>RESPONSE: empty
+Miner1->>Exit Node: POST Network Solution to /partial_solution<br/>RESPONSE: accepted/rejected/stale
+Exit Node->>Pool Server: POST Network Solution to /partial_solution<br/>RESPONSE: accepted/rejected/stale
+Note over Pool Server: Validate solution and gossip block
+```
