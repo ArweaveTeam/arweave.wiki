@@ -58,6 +58,7 @@ Exit Node->>Pool Server: GET /jobs<br/>RESPONSE: VDF,PartialDifficulty
 Miner1->>Exit Node: GET /jobs<br/>RESPONSE: VDF,PartialDifficulty
 Note over Miner1: Compute H1 < Difficulty, H1 > PartialDifficulty
 Miner1->>Exit Node: POST Partial Solution to /partial_solution<br/>RESPONSE: accepted/rejected/stale
+Exit Node->>Pool Server: POST Partial Solution to /partial_solution<br/>RESPONSE: accepted/rejected/stale
 Miner1->>Miner2: POST H0,H1 to /coordinated_mining/h1<br/>RESPONSE: empty
 Note over Miner2: Compute H2 > Difficulty
 Miner2->>Miner1: POST H2 to /coordinated_mining/h2<br/>RESPONSE: empty
