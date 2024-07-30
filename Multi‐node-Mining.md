@@ -86,6 +86,7 @@ Exit Node B->>Pool Proxy: POST /coordinated_mining/partition_table<br/>RESPONSE:
 Note over Exit Node B: Cache { CM Peer=>Partitions, Pool Proxy=>Partitions }
 Note over Pool Proxy: Cache { Pool Peers=>Partitions }
 Miner A->>Exit Node A: GET /coordinated_mining/partition_table<br/>RESPONSE: [Local Partitions, Pool Partitions]
+Note over Miner A: Cache Partitions
 Exit Node A->>Pool Proxy: GET /jobs<br/>RESPONSE: jobs{ VDF,PartialDifficulty }
 Note over Exit Node A: Cache jobs
 Miner A->>Exit Node A: GET /jobs<br/>RESPONSE: jobs{ VDF,PartialDifficulty }
@@ -97,7 +98,7 @@ Exit Node B->>Pool Proxy: GET /pool_cm_jobs<br/>RESPONSE: pool_cm_jobs
 Exit Node B->>Miner B: POST /pool_cm_jobs
 Note over Miner B: Process h1_to_h2 job
 Note over Miner B: Compute H2 > PartialDifficulty
-MinerB->>Exit Node B: POST /coordinated_mining/h2
+Miner B->>Exit Node B: POST /coordinated_mining/h2
 Exit Node B->>Pool Proxy: POST /pool_cm_jobs
 Note over Pool Proxy: Cache pool_cm_jobs
 Exit Node A->>Pool Proxy: GET /pool_cm_jobs<br/>RESPONSE: pool_cm_jobs
