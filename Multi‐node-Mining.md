@@ -68,19 +68,23 @@ Exit Node->>Pool Server: POST Network Solution to /partial_solution<br/>RESPONSE
 Note over Pool Server: Validate solution and gossip block
 ```
 
-## Coordinated Mining Through Pool: CM H1, Non-CM H2
+## Coordinated Mining Through Pool
 
 ```mermaid
 sequenceDiagram
 participant Miner A
 participant Exit Node A
 participant Miner B
+participant Exit Node B
 participant Pool Proxy
 
 Exit Node A->>Miner A: GET /coordinated_mining/partition_table<br/>RESPONSE: Partitions
 Exit Node A->>Pool Proxy: POST /coordinated_mining/partition_table<br/>RESPONSE: Partitions
 Note over Exit Node A: Cache #{ Peer=>Partitions, Pool Proxy=>Partitions }
-Note over Pool Proxy: Cache #{ CM Cluster Peers=>Partitions }
+Exit Node B->>Miner B: GET /coordinated_mining/partition_table<br/>RESPONSE: Cluster Partitions
+Exit Node B->>Pool Proxy: POST /coordinated_mining/partition_table<br/>RESPONSE: Pool Partitions
+Note over Exit Node B: Cache #{ CM Peer=>Partitions, Pool Proxy=>Partitions }
+Note over Pool Proxy: Cache #{ Pool Peers=>Partitions }
 Miner A->>Exit Node A: GET /coordinated_mining/partition_table<br/>RESPONSE: [Local Partitions, Pool Partitions]
 Exit Node A->>Pool Proxy: GET /jobs<br/>RESPONSE: #job{ VDF,PartialDifficulty }
 Note over Exit Node A: Cache jobs
