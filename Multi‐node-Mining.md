@@ -38,7 +38,7 @@ sequenceDiagram
 participant Miner
 participant Pool Server
 
-Miner->>Pool Server: GET /jobs<br/>RESPONSE: job{ VDF,PartialDifficulty }
+Miner->>Pool Server: GET /jobs<br/>RESPONSE: jobs{ VDF,PartialDifficulty }
 Note over Miner: Compute H0
 Note over Miner: Compute H1/H2 > PartialDifficulty
 Miner->>Pool Server: POST Solution to /partial_solution<br/>RESPONSE: accepted/rejected/stale
