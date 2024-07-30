@@ -38,7 +38,7 @@ sequenceDiagram
 participant Miner
 participant Pool Server
 
-Miner->>Pool Server: GET /jobs<br/>RESPONSE: #job{ VDF,PartialDifficulty }
+Miner->>Pool Server: GET /jobs<br/>RESPONSE: job{ VDF,PartialDifficulty }
 Note over Miner: Compute H0
 Note over Miner: Compute H1/H2 > PartialDifficulty
 Miner->>Pool Server: POST Solution to /partial_solution<br/>RESPONSE: accepted/rejected/stale
@@ -54,9 +54,9 @@ participant Miner2
 participant Exit Node
 participant Pool Server
 
-Exit Node->>Pool Server: GET /jobs<br/>RESPONSE: #job{ VDF,PartialDifficulty }
+Exit Node->>Pool Server: GET /jobs<br/>RESPONSE: job{ VDF,PartialDifficulty }
 Note over Exit Node: Cache jobs
-Miner1->>Exit Node: GET /jobs<br/>RESPONSE: #job{ VDF,PartialDifficulty }
+Miner1->>Exit Node: GET /jobs<br/>RESPONSE: job{ VDF,PartialDifficulty }
 Note over Miner1: Compute H1 < Difficulty, H1 > PartialDifficulty
 Miner1->>Exit Node: POST Partial Solution to /partial_solution<br/>RESPONSE: accepted/rejected/stale
 Exit Node->>Pool Server: POST Partial Solution to /partial_solution<br/>RESPONSE: accepted/rejected/stale
@@ -80,21 +80,29 @@ participant Pool Proxy
 
 Exit Node A->>Miner A: GET /coordinated_mining/partition_table<br/>RESPONSE: Partitions
 Exit Node A->>Pool Proxy: POST /coordinated_mining/partition_table<br/>RESPONSE: Partitions
-Note over Exit Node A: Cache #{ Peer=>Partitions, Pool Proxy=>Partitions }
+Note over Exit Node A: Cache { Peer=>Partitions, Pool Proxy=>Partitions }
 Exit Node B->>Miner B: GET /coordinated_mining/partition_table<br/>RESPONSE: Cluster Partitions
 Exit Node B->>Pool Proxy: POST /coordinated_mining/partition_table<br/>RESPONSE: Pool Partitions
-Note over Exit Node B: Cache #{ CM Peer=>Partitions, Pool Proxy=>Partitions }
-Note over Pool Proxy: Cache #{ Pool Peers=>Partitions }
+Note over Exit Node B: Cache { CM Peer=>Partitions, Pool Proxy=>Partitions }
+Note over Pool Proxy: Cache { Pool Peers=>Partitions }
 Miner A->>Exit Node A: GET /coordinated_mining/partition_table<br/>RESPONSE: [Local Partitions, Pool Partitions]
-Exit Node A->>Pool Proxy: GET /jobs<br/>RESPONSE: #job{ VDF,PartialDifficulty }
+Exit Node A->>Pool Proxy: GET /jobs<br/>RESPONSE: jobs{ VDF,PartialDifficulty }
 Note over Exit Node A: Cache jobs
-Miner A->>Exit Node A: GET /jobs<br/>RESPONSE: VDF,PartialDifficulty
+Miner A->>Exit Node A: GET /jobs<br/>RESPONSE: jobs{ VDF,PartialDifficulty }
 Note over Miner A: Compute H1 < PartialDifficulty
 Miner A->>Exit Node A: POST /coordinated_mining/h1
-
-Exit Node->>Miner1: GET /coordinated_mining/partition_table<br/>RESPONSE: Partitions
-Exit Node->>Miner2: GET /coordinated_mining/partition_table<br/>RESPONSE: Partitions
-Exit Node->>Pool Server: POST /pool_cm_jobs<br/>RESPONSE: PoolCMJobs
-Exit Node->>Miner1: POST /pool_cm_jobs<br/>RESPONSE: empty
-Exit Node->>Miner2: POST /pool_cm_jobs<br/>RESPONSE: empty
+Exit Node A->>Pool Proxy: POST /pool_cm_jobs
+Note over Pool Proxy: Cache pool_cm_jobs
+Exit Node B->>Pool Proxy: GET /pool_cm_jobs<br/>RESPONSE: pool_cm_jobs
+Exit Node B->>Miner B: POST /pool_cm_jobs
+Note over Miner B: Process h1_to_h2 job
+Note over Miner B: Compute H2 > PartialDifficulty
+MinerB->>Exit Node B: POST /coordinated_mining/h2
+Exit Node B->>Pool Proxy: POST /pool_cm_jobs
+Note over Pool Proxy: Cache pool_cm_jobs
+Exit Node A->>Pool Proxy: GET /pool_cm_jobs<br/>RESPONSE: pool_cm_jobs
+Exit Node A->>Miner A: POST /pool_cm_jobs
+Note over Miner A: Process h1_read job
+Miner A->>Exit Node A: POST Partial Solution to /partial_solution<br/>RESPONSE: accepted/rejected/stale
+Exit Node A->>Pool Proxy: POST Partial Solution to /partial_solution<br/>RESPONSE: accepted/rejected/stale
 ```
